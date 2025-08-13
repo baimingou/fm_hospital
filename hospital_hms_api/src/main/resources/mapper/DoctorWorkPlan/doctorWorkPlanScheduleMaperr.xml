@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.hms.dao.DoctorWorkPlanScheduleDao">
+    <insert id="insert" parameterType="DoctorWorkPlanSchedule">
+        insert into doctor_work_plan_schedule
+        (work_plan_id,slot,maximum)
+        values (#{workPlanId}, #{slot}, #{maximum})
+    </insert>
+    <!--  通过workPlanId查询医生出诊计划  -->
+    <select id="selectScheduleByWorkPlanId" parameterType="int" resultType="HashMap">
+        SELECT p.doctor_id AS doctorId,
+        s.id AS scheduleId,
+        s.slot AS slot,
+        s.maximum AS maximum,
+        s.num AS num,
+        DATE_FORMAT(p.date, '%Y-%m-%d') AS date
+        FROM doctor_work_plan p
+        JOIN doctor_work_plan_schedule s ON s.work_plan_id = p.id
+        WHERE p.id = #{workPlanId}
+    </select>
+
+    <select id="selectScheduleByDateAndByDeptSubId" parameterType="map" resultType="HashMap">
+        select
+            d.id AS doctorId ,
+            d.name AS doctorName,
+            ws.maximum AS maximum,
+            wd.id AS workPlanId,
+            ws.slot AS slot
+        from doctor_work_plan wd
+            join doctor d on d.id=wd.doctor_id
+            join  doctor_work_plan_schedule ws on wd.id=ws.work_plan_id
+            where wd.date=STR_TO_DATE('${date}','%Y-%m-%d')
+            and wd.dept_sub_id=#{deptSubId}
+            ORDER BY d.id ,ws.slot
+    </select>
+    <select id="selectScheduleByNum" parameterType="map" resultType="Long">
+        select Sum(num) from
+            doctor_work_plan_schedule
+        where id in
+        <foreach collection="list" open="(" item="one" separator="," close=")">
+            #{one}
+        </foreach>
+    </select>
+    <select id="DeleteScheduleSolt" parameterType="integer">
+        delete from  doctor_work_plan_schedule
+        where id in
+        <foreach collection="list" open="(" item="one" separator="," close=")">
+            #{one}
+        </foreach>
+    </select>
+    <delete id="deleteDoctorWorkPlanScheduleByworkPlanId" parameterType="integer">
+        DELETE FROM doctor_work_plan_schedule
+        WHERE work_plan_id = #{workPlanId}
+    </delete>
+
+</mapper>

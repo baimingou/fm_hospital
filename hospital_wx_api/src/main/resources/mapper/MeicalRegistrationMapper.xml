@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hospital.wx.Dao.MedicalRegistrationDao">
+
+    <select id="SelectMedicalRegistrationByIdAndDate" resultType="java.lang.Integer" parameterType="map">
+        SELECT COUNT(1)
+        FROM medical_registration r
+        JOIN patient_user_info c ON r.patient_card_id = c.id
+        WHERE c.user_id = #{userId}
+        AND STR_TO_DATE(r.create_time, '%Y-%m-%d') = #{today}
+    </select>
+
+  <select id="hasRisterdTody" resultType="integer" parameterType="map">
+      SELECT r.id
+      FROM medical_registration r
+      JOIN patient_user_info c ON r.patient_card_id = c.id
+      WHERE c.user_id = #{userId}
+      AND date = STR_TO_DATE('${date}', '%Y-%m-%d')
+      AND dept_sub_id = #{deptSubId}
+      AND payment_status != 3
+  </select>
+
+    <!--  保存挂号记录  -->
+    <insert id="Insert" parameterType="com.hospital.wx.pojo.PatientRegistration">
+        INSERT INTO medical_registration
+        (patient_card_id, work_plan_id, `doctor_schedule_id`,
+        doctor_id,dept_sub_id,`date`,
+        slot, amount, out_trade_no,prepay_id,payment_status)
+        values (
+        #{patientCardId}, #{workPlanId}, #{doctorScheduleId},
+        #{doctorId}, #{deptSubId},#{date},
+        #{slot}, #{amount},#{outTradeNo},#{prepayId},1)
+    </insert>
+    <update id="updatePaymentStatus" parameterType="Map">
+        UPDATE medical_registration
+        SET
+        transaction_id = #{transactionId},
+        payment_status = #{payment_status}
+        WHERE out_trade_no = #{outTradeNo}
+    </update>
+</mapper>

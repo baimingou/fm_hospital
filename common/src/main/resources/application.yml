@@ -1,0 +1,6 @@
+wechat:
+  app-id: wx361f9c62ce050af2
+  app-secret: 4882000cfe7010dab683ad447e9c2b66
+  pay:
+    v3:
+      patient-wx-api:

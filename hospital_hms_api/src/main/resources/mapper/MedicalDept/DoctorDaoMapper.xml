@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.hms.dao.DoctorDao">
+    <select id="SelectDoctor" parameterType="Map" resultType="map">
+        SELECT d.id AS id,
+        d.name AS name,
+        d.sex AS sex,
+        d.tel AS tel,
+        d.school AS school,
+        d.degree AS degree,
+        d.job AS job,
+        md.name AS deptName,
+        ds.name AS subName,
+        d.recommended AS recommended,
+        d.status AS status
+        FROM doctor d
+        JOIN medical_dept_sub_doctor sd ON sd.doctor_id = d.id
+        JOIN medical_dept_sub ds ON sd.dept_sub_id = ds.id
+        JOIN medical_dept md ON ds.dept_id = md.id
+        WHERE 1=1
+        <if test="name != null">
+            AND d.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="deptId!=null">
+            AND md.id = #{deptId}
+        </if>
+        <if test="degree!=null">
+            AND d.degree = #{degree}
+        </if>
+        <if test="job!=null">
+            AND d.job = #{job}
+        </if>
+        <if test="recommended!=null">
+            AND d.recommended = #{recommended}
+        </if>
+        <if test="status!=null">
+            AND d.status = #{status}
+        </if>
+        <if test="order!=null">
+            ORDER BY md.id ${order}
+        </if>
+        LIMIT #{length} OFFSET #{start}
+    </select>
+    <select id="SelectDoctorCount" parameterType="Map" resultType="Long">
+        SELECT COUNT(1)
+        FROM doctor d
+        JOIN medical_dept_sub_doctor sd ON sd.doctor_id = d.id
+        JOIN medical_dept_sub ds ON sd.dept_sub_id = ds.id
+        JOIN medical_dept md ON ds.dept_id = md.id
+        WHERE 1=1
+        <if test="name != null">
+            AND d.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="deptId!=null">
+            AND md.id = #{deptId}
+        </if>
+        <if test="degree!=null">
+            AND d.degree = #{degree}
+        </if>
+        <if test="job!=null">
+            AND d.job = #{job}
+        </if>
+        <if test="recommended!=null">
+            AND d.recommended = #{recommended}
+        </if>
+        <if test="status!=null">
+            AND d.status = #{status}
+        </if>
+    </select>
+
+    <select id="SelectDoctorInformation" parameterType="integer" resultType="Map">
+        SELECT  birthday,
+                uuid,
+                hiredate,
+                email,
+                remark,
+                tag,
+                address,
+                description,
+                photo from doctor WHERE id =#{id}
+    </select>
+
+    <insert id="InserDoctor" parameterType="Doctor" useGeneratedKeys="true" keyProperty="id">
+        insert into doctor
+        (`name`, pid, uuid,
+        sex,birthday,school,
+        `degree`, `tel`, address,
+        email, job, remark,
+        description, hiredate, tag,
+        recommended, `status`)
+        values (
+        #{name}, #{pid}, #{uuid},
+        #{sex}, #{birthday},#{school},
+        #{degree}, #{tel},#{address},
+        #{email}, #{job},#{remark},
+        #{description}, #{hiredate},#{tag},
+        #{recommended}, #{status})
+    </insert>
+    <select id="SelectDoctorById" parameterType="integer" resultType="map">
+        SELECT d.id AS id,
+        d.name AS name,
+        d.pid AS pid,
+        d.uuid ASuuid,
+        d.sex AS sex,
+        d.birthday AS birthday,
+        d.school AS school,
+        d.degree AS degree,
+        d.tel AS tel,
+        d.address AS address,
+        d.email AS email,
+        d.job AS job,
+        d.remark AS remark,
+        d.description AS description,
+        d.hiredate AS hiredate,
+        d.tag AS tag,
+        d.recommended AS recommended,
+        d.status AS status,
+        md.name AS deptName,
+        sd.dept_sub_id AS deptSubId
+        FROM doctor d
+        JOIN medical_dept_sub_doctor sd ON sd.doctor_id = d.id
+        JOIN medical_dept_sub ds ON sd.dept_sub_id = ds.id
+        JOIN medical_dept md ON ds.dept_id = md.id
+        WHERE d.id = #{id}
+    </select>
+
+    <update id="updateMedicalDeptSubDoctor" parameterType="hashmap">
+        UPDATE medical_dept_sub_doctor
+        SET dept_sub_id=#{subId}
+        WHERE doctor_id=#{id}
+    </update>
+    <update id="updateDoctor" parameterType="HashMap">
+        update doctor
+        set `name`      = #{name},
+        pid         = #{pid},
+        sex         = #{sex},
+        birthday    = #{birthday},
+        school      = #{school},
+        `degree`    = #{degree},
+        tel         = #{tel},
+        address     = #{address},
+        email       = #{email},
+        job         = #{job},
+        remark      = #{remark},
+        description = #{description},
+        hiredate    = #{hiredate},
+        tag         = #{tag},
+        recommended = #{recommended},
+        `status`    = #{status}
+        where id = #{id}
+    </update>
+        <delete id="DelteMeicalDeptSubDoctor" parameterType="integer">
+            Delete from medical_dept_sub_doctor
+            where doctor_id in
+            <foreach collection="array" open="(" item="one" separator="," close=")">
+                #{one}
+            </foreach>
+        </delete>
+    
+    <delete id="DeleteDouctor" parameterType="integer">
+        delete from doctor where id in
+            <foreach collection="array" open="(" item="one" separator="," close=")">
+                #{one}
+            </foreach>
+    </delete>
+
+    <update id="UpdateDoctorPicture" parameterType="HashMap">
+        update doctor set photo=#{photo} where id=#{id}
+    </update>
+
+    <select id="SelectDoctorBySubId" parameterType="Integer" resultType="hashmap">
+        SELECT d.id AS id, d.name AS `name`
+        FROM doctor d JOIN medical_dept_sub_doctor sd ON
+        sd.doctor_id = d.id WHERE sd.dept_sub_id = #{id} AND d.status = 1
+    </select>
+
+ </mapper>

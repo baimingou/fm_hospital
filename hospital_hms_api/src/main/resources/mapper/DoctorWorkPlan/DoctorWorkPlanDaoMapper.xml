@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hospital.hms.dao.DoctorWorkPlanDao">
+            <select id="selectDoctorworkplanByToday" parameterType="map" resultType="integer">
+                SELECT id
+                FROM doctor_work_plan
+                WHERE doctor_id = #{doctorId}
+                AND dept_sub_id = #{deptSubId}
+                AND date = STR_TO_DATE('${date}', '%Y-%m-%d')
+            </select>
+    <insert id="InsertDoctorDoctorWorkplain" parameterType="DoctorWorkPlan" useGeneratedKeys="true" keyProperty="id">
+        insert into doctor_work_plan
+        (doctor_id,dept_sub_id,`date`,maximum)
+        values (#{doctorId}, #{deptSubId}, #{date},#{maximum})
+    </insert>
+
+    <select id="selectDoctorWoekPlanByTime" parameterType="map" resultType="hashmap">
+        SELECT md.name AS deptName,
+        ds.id AS deptSubId,
+        ds.name AS deptSubName,
+        d.name AS doctorName,
+        wp.id AS workPlanId,
+        wp.date AS date
+        FROM doctor_work_plan wp
+        JOIN doctor d ON wp.doctor_id = d.id
+        JOIN medical_dept_sub ds ON ds.id = wp.dept_sub_id
+        JOIN medical_dept md ON ds.dept_id = md.id
+        WHERE wp.date BETWEEN STR_TO_DATE('${startDate}', '%Y-%m-%d') AND STR_TO_DATE('${endDate}', '%Y-%m-%d')
+        <if test="deptId!=null">
+            AND ds.dept_id = #{deptId}
+        </if>
+        <if test="doctorName!=null">
+            AND d.name LIKE '%${doctorName}%'
+        </if>
+        ORDER BY ds.id,wp.date
+    </select>
+    <update id="UpateMaxmimum" parameterType="map">
+        update doctor_work_plan
+        set maximum=#{maximum}
+        where id=#{workPlanId}
+    </update>
+
+    <select id="selectByDoctorWorkPlanNum" parameterType="integer" resultType="long">
+        SELECT num
+        FROM doctor_work_plan
+        WHERE id = #{workPlanId}
+    </select>
+    <delete id="DeleteDoctorWorkPlanById" parameterType="integer">
+        DELETE FROM doctor_work_plan
+        WHERE id = #{workPlanId}
+    </delete>
+</mapper>

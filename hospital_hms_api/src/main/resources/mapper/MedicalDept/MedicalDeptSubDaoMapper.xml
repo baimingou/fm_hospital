@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.hms.dao.MedicalDeptSubDao">
+    <select id="SelectCont" parameterType="Map" resultType="long">
+        SELECT COUNT(1) FROM medical_dept a
+        JOIN medical_dept_sub b ON a.id = b.dept_id
+        <where>
+            <if test="name != null and name != ''">
+                AND a.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptId != null">
+                AND b.dept_id = #{deptId}
+            </if>
+        </where>
+    </select>
+    <select id="SelectMeDeSuCondBypage"  parameterType="Map" resultType="Map">
+        SELECT
+        ds.id AS id,
+        ds.name AS subName,
+        d.name AS deptName,
+        ds.location AS location,
+        t1.count AS doctors,
+        t2.count AS masterDoctors,
+        t3.count AS generalDoctors
+        FROM medical_dept_sub ds
+        JOIN medical_dept d ON ds.dept_id = d.id
+        JOIN (
+        SELECT ds.id,
+        COUNT(sd.id) AS count
+        FROM medical_dept_sub ds
+        LEFT JOIN medical_dept_sub_doctor sd ON sd.dept_sub_id = ds.id
+        LEFT JOIN doctor d ON sd.doctor_id = d.id AND d.status = 1
+        GROUP BY ds.id
+        ) t1 ON t1.id = ds.id
+        LEFT JOIN (
+        SELECT ds.id,
+        COUNT(d.id) AS count
+        FROM medical_dept_sub ds
+        LEFT JOIN medical_dept_sub_doctor sd ON sd.dept_sub_id = ds.id
+        LEFT JOIN doctor d ON d.id = sd.doctor_id AND d.job IN ('主任医师','副主任医师')
+        GROUP BY ds.id
+        ) t2 ON t2.id = ds.id
+        LEFT JOIN (
+        SELECT ds.id,
+        COUNT(d.id) AS count
+        FROM medical_dept_sub ds
+        LEFT JOIN medical_dept_sub_doctor sd ON sd.dept_sub_id = ds.id
+        LEFT JOIN doctor d ON d.id = sd.doctor_id AND d.job NOT IN ('主任医师','副主任医师')
+        GROUP BY ds.id
+        ) t3 ON t3.id = ds.id
+        WHERE 1 = 1
+        <if test="name!=null">
+            AND ds.name LIKE '%${name}%'
+        </if>
+        <if test="deptId!=null">
+            AND d.id = #{deptId}
+        </if>
+        <if test="order!=null">
+            ORDER BY d.id #{order}
+        </if>
+        LIMIT ${length} OFFSET ${start}
+    </select>
+    <insert id="InsertMedicalDeptSub" parameterType="Map" >
+        insert into medical_dept_sub(name, dept_id, location)
+        values(#{name}, #{deptId}, #{location})
+    </insert>
+    <select id="SelectMediaclDeptSubById" parameterType="integer" resultType="hashmap">
+        select name,dept_id As deptId,location ,id from medical_dept_sub where id=#{id}
+    </select>
+
+    <delete id="DeleteMedicalDeptSubByIds" parameterType="Integer" >
+        delete from medical_dept_sub where id in
+        <foreach collection="array" open="(" item="one" separator="," close=")">
+            #{one}
+        </foreach>
+    </delete>
+
+    <update id="UpdateMedicalDeptSub" parameterType="map">
+        update  medical_dept_sub set name=#{name}, dept_id=#{deptId} ,location=#{location}WHERE id=#{id};
+    </update>
+
+    <insert id="InsertMedicalDeptSubDoctor" parameterType="MedicalDeptSubDoctor">
+        INSERT INTO medical_dept_sub_doctor (dept_sub_id,doctor_id)
+        VALUES (#{deptSubId},#{doctorId})
+    </insert>
+</mapper>

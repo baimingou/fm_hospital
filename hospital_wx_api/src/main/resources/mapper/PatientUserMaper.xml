@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.wx.Dao.PatientUserDao">
+    <select id="exittsUserByOpenId"  parameterType="string" resultType="Integer">
+        SELECT  id FROM patient_user
+        WHERE open_id=#{OpenId}
+    </select>
+<insert id="InsertPatientUser" parameterType="PatientUser" useGeneratedKeys="true" keyProperty="id" >
+    INSERT INTO patient_user
+    SET
+    <if test="openId!=null">
+        open_id = #{openId},
+    </if>
+    <if test="nickname!=null">
+        nickname = #{nickname},
+    </if>
+    <if test="photo!=null">
+        photo = #{photo},
+    </if>
+    <if test="sex!=null">
+        sex = #{sex},
+    </if>
+    status = #{status}
+</insert>
+
+    <select id="SelectOpenIDFrompatientUser" resultType="HashMap">
+        SELECT u.open_id AS openId,
+        c.id AS patientCardId
+        FROM patient_user u
+        JOIN patient_user_info c ON c.user_id=u.id
+        WHERE u.id = #{userId}
+    </select>
+</mapper>
