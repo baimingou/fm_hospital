@@ -68,9 +68,19 @@ public class DoctorDaoServiceImpl implements DoctorDaoService {
     @Override
     public Map SelectDoctorInformation(Integer id) {
         Map map = doctorDao.SelectDoctorInformation(id);
+
         /*将tag的数据变成JSON类型*/
         map.replace("tag", JSONUtil.parseArray(MapUtil.getStr(map,"tag")));
+
+        // 处理图片URL
+        if (map.containsKey("photo") && map.get("photo") != null) {
+            String photoPath = MapUtil.getStr(map, "photo");
+            // 为图片构建完整URL
+            String photoUrl =   photoPath;
+            map.replace("photo", photoUrl);
+        }
         return map;
+
     }
 
     @Override

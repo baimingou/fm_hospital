@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hospital.hms.dao.MedicalDeptDao">
     <select id="selectConditionByPage" parameterType="Map" resultType="HashMap">
-        SELECT
+SELECT
         d.id AS id,
         d.name AS name,
         d.outpatient AS outpatient,
@@ -41,6 +41,7 @@
             AND recommended = #{recommended}
         </if>
         LIMIT #{length} OFFSET #{start}
+
     </select>
 
     <select id="selectConditionByPageCount" parameterType="HashMap" resultType="Long">

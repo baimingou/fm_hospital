@@ -14,9 +14,9 @@
  Date: 19/01/2025 15:55:53
 */
 
-SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
-CREATE DATABASE fm_hospital;
+# SET NAMES utf8mb4;
+# SET FOREIGN_KEY_CHECKS = 0;
+# CREATE DATABASE fm_hospital;
 use fm_hospital;
 -- ----------------------------
 -- Table structure for action

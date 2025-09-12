@@ -53,11 +53,12 @@ public class DoctorWorkPlanController {
 
     @Operation(summary = "出诊计划查询")
     @PostMapping("/selectWorkPlanByTime")
-    @SaCheckPermission(value = {"ROOT","SCHEDULE:INSERT"},mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT","SCHEDULE:SELECT"},mode = SaMode.OR)
     public CommonResult selectWorkPlanByTime(@RequestBody @Valid SelectDoctorWorkPlanInTime form){
         try {
         Map<String, Object> param = BeanUtil.beanToMap(form);
 
+        //存放开始到结束的所有时间段
         List<String> dateList= generateDateList(form.getStartDate(), form.getEndDate(), false);
 
         JSONArray  workPlanData= doctorWorkplanService.selectWorkPlanBytime(param, dateList);
@@ -71,10 +72,9 @@ public class DoctorWorkPlanController {
     }
 }
 
-//    @Operation(summary = "医生出诊信息查询")
-//    @PostMapping("/selectWorkPlanByTime")
-//    @SaCheckPermission(value = {"ROOT","SCHEDULE:INSERT"},mode = SaMode.OR)
 
+
+//
     private List<String> generateDateList(String starDte,String endDate,boolean isFormatted){
         DateRange range = DateUtil.range(new DateTime(starDte), new DateTime(endDate), DateField.DAY_OF_MONTH);
         List<String> dateList=new ArrayList<>();

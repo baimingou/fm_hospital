@@ -2,6 +2,7 @@ package com.hospital.hms.controller.Doctor;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaCheckRole;
 import cn.dev33.satoken.annotation.SaMode;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
@@ -46,7 +47,8 @@ public class DoctorController {
 
     @PostMapping("/selectConditionByPage")
     @Operation(summary = "医生分页查询")
-    @SaCheckPermission(value = {"ROOT", "DOCTOR_SELECT"}, mode = SaMode.OR)
+//    @SaCheckRole("root")
+    @SaCheckPermission(value = {"ROOT", "DOCTOR:SELECT"}, mode = SaMode.OR)
     public CommonResult SelectDoctorBypage(@RequestBody @Valid SelectDoctorByPageForm form) {
         Map<String, Object> maps = BeanUtil.beanToMap(form);
         Integer page = form.getPage();
@@ -59,7 +61,7 @@ public class DoctorController {
 
     @PostMapping("/selectDoctorDetailById")
     @Operation(summary = "查询医生详细信息")
-    @SaCheckPermission(value = {"ROOT", "DOCTOR_SELECT"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "DOCTOR:SELECT"}, mode = SaMode.OR)
     public CommonResult selectByInformation(@RequestBody @Valid SelectDoctorByIdForm form) {
         Map map = doctorDaoService.SelectDoctorInformation(form.getId());
         return CommonResult.ok().put("doctor", map);
@@ -83,7 +85,7 @@ public class DoctorController {
 
     @PostMapping("/selectById")
     @SaCheckLogin
-    @SaCheckPermission(value = {"ROOT", "DOCTOR:Select"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "DOCTOR:SELECT"}, mode = SaMode.OR)
     @Operation(summary = "查询医生回显信息")
     public CommonResult selectById(@RequestBody @Valid SelectDoctorByIdForm form) {
         Map map = doctorDaoService.SelectDoctorByid(form.getId());

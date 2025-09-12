@@ -7,6 +7,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hospital.common.utils.PageUtils;
 import com.hospital.wx.Dao.*;
 import com.hospital.wx.Service.MedicalDeptService;
 import com.hospital.wx.Service.MedicalRegistrationService;
@@ -29,6 +30,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import static com.hospital.wx.utils.Constants.REGISTRATION_PAYMENT;
 import static com.hospital.wx.utils.Constants.WORK_PLAN_SCHEDULE_KEY;
@@ -92,6 +94,23 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
         return WxErrorCode.REGISTRATION_ELIGIBLE.getMessage().toString();
     }
 
+
+    @Override
+    public PageUtils selectRegistrationByPage(Map param) {
+        ArrayList list = null;
+        long count = patientRegistrationDao.selectRegistrationCount(param);
+        if (count > 0) {
+            list = patientRegistrationDao.selectRegistrationByPage(param);
+        } else {
+            list = new ArrayList();
+        }
+        int page = MapUtil.getInt(param, "page");
+        int length = MapUtil.getInt(param, "length");
+        PageUtils pageUtils = new PageUtils(list, count, page, length);
+        return pageUtils;
+    }
+
+
     @Override
     @Transactional
     public HashMap registerMedicalAppointment(Map map) {
@@ -100,17 +119,24 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
         //取出Schedule
         Integer scheduleId = MapUtil.getInt(map, "scheduleId");
 
+
+//        System.out.println("------------------------------");
+//        Set keys = redisTemplate.keys("*");
+//        System.out.println(keys);
+//        System.out.println("------------------------------");
+
         //检查挂号时间是否存在redis缓存中
         String key=WORK_PLAN_SCHEDULE_KEY+scheduleId;
-
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
+        Boolean b = redisTemplate.hasKey(key);
+        if (Boolean.FALSE.equals(redisTemplate.hasKey(key)))
+//            if (!redisTemplate.hasKey(key))
+            {
             return null;
         }
         //占用redis中的挂号名额，基于redis 乐观锁
         if(!checkAndReservScheduleSlot(key)){
             return null;
         }
-
         try {
             //取出UserId
             Integer userId = MapUtil.getInt(map, "userId");
@@ -121,7 +147,7 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
             //获取患者就诊卡id
             Integer patientCardId = MapUtil.getInt(userMap, "patientCardId");
             //获取支付金额
-            String amout = MapUtil.getStr(userMap, "amout");
+            String amout = MapUtil.getStr(map, "amount");
 
             //将金额装换为x100
             int total= NumberUtil.mul(amout,"100").intValue();
@@ -174,6 +200,28 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
         patientRegistrationDao.updatePaymentStatus(param);
     }
 
+
+    @Override
+    public boolean searchPaymentResult(String outTradeNo) {
+        return true;
+//        String transactionId = paymentService.searchPaymentResult(outTradeNo);
+//        if (transactionId != null) {
+//            //更新挂号单为已付款，并且记录transactionId
+//            updatePayment(new HashMap() {{
+//                put("outTradeNo", outTradeNo);
+//                put("transactionId", transactionId);
+//                put("paymentStatus", 2);
+//            }});
+//            return true;
+//        } else {
+//            return false;
+//        }
+    }
+
+    @Override
+    public HashMap selectRegistrationInfo(Map param) {
+        return patientRegistrationDao.selectRegistrationInfo(param);
+    }
     /*
      * 构建返回值
      * */
@@ -201,8 +249,11 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
                 operations.watch(key);
                 //获取Redis哈希结构中的所有键值对
                 Map entry = operations.opsForHash().entries(key);
+
                 //获取最大预约数量 默认值为0
                 Integer maximum = MapUtil.getInt(entry, "maximum", 0);
+
+                              maximum   =3;
                 //获取当前的预约数量(默认值为0)
                 Integer num = MapUtil.getInt(entry, "num", 0);
                 //如果已预约数量大于最大的预约数量就返回为null
@@ -216,6 +267,8 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
                 operations.multi();
                 //在哈希表中将num的值加1
                 operations.opsForHash().increment(key, "num", 1l);
+
+                //提交事务
                 return operations.exec();
             }
         });
@@ -226,8 +279,9 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
      *
      */
     private ObjectNode createPaymentOrder(String outTradeNo, String openId, int total) {
-        //学习过程中测试代码调用mockCreatePaymentOrder，实际开发调用createPaymentOrder
+        //测试代码调用mockCreatePaymentOrder，实际开发调用createPaymentOrder
         return paymentService.mockCreatePaymentOrder(outTradeNo, openId, total, "挂号费", "notifyUrl", null);
+//          return paymentService.createPaymentOrder(outTradeNo,openId,total,"挂号费","notifyUrl", null);
     }
 
     /**
@@ -263,6 +317,8 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
     /**
      * 更新出诊计划与时段的实际挂号人数
      */
+
+
     private void updateAppointmentCount(int workPlanId, int scheduleId) {
         doctorWorkPlan.UpdateDoctorNumById(Map.of("id", workPlanId, "n", 1));
         doctorWorkPlan.UpdateWorkScheduleByid(Map.of("id", scheduleId, "n", 1));
@@ -278,10 +334,10 @@ public class MedicalRegistrationServiceImpl implements MedicalRegistrationServic
                 "scheduleId", scheduleId,
                 "outTradeNo", outTradeNo
         ));
-        //实际开发
-//        redisTemplate.expireAt(redisKey, new DateTime().offset(DateField.MINUTE, 6));
-        //测试代码
-        redisTemplate.expireAt(redisKey, new DateTime().offset(DateField.MINUTE, 1));
+//        实际开发
+        redisTemplate.expireAt(redisKey, new DateTime().offset(DateField.MINUTE, 6));
+//        //测试代码
+//        redisTemplate.expireAt(redisKey, new DateTime().offset(DateField.MINUTE, 1));
 
     }
 

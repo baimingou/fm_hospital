@@ -16,10 +16,10 @@ spring:
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://8.141.117.112:3306/fm_hospital?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useSSL=false&allowPublicKeyRetrieval=true
+      url: jdbc:mysql://localhost:3306/fm_hospital?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useSSL=false&allowPublicKeyRetrieval=true
       username: root
-      password: root
-      initial-size: 2   #初始创建的连接数为2
+      password: '000000'
+      initial-size: 2   #初始创建的连接数为2z
       max-active: 4   #最大活动连接数
       min-idle: 4  #连接池最小的空闲连接数
       max-wait: 60000
@@ -27,10 +27,10 @@ spring:
       test-on-borrow: false
       test-on-return: false
   redis:
-    database: 0
+    database: 3
     host: 8.141.117.112
     port: 6379
-    password: 123456
+    password: admin123
     jedis:
       pool:
         max-active: 1000
@@ -75,7 +75,7 @@ springdoc:
 minio:
   endpoint: http://8.141.117.112:9000
   access-key: root
-  secret-key: root1122
+  secret-key: admin123
   bucket-name: hospital
 
 wechat:

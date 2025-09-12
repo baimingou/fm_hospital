@@ -3,6 +3,8 @@ package com.hospital.wx.Dao;
 import com.hospital.wx.pojo.PatientRegistration;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -22,4 +24,8 @@ public interface MedicalRegistrationDao {
 
     //更新付款状态
     int updatePaymentStatus(Map param);
+
+    long selectRegistrationCount(Map param);
+    HashMap selectRegistrationInfo(Map param);
+    ArrayList<HashMap> selectRegistrationByPage(Map param);
 }

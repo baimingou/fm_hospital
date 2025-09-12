@@ -18,6 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+
+import static java.util.Collections.nCopies;
 
 /**
  * Oauthor zms
@@ -34,6 +38,8 @@ public class DoctorWorkPlanScheduleServiceImpl implements DoctorWorkPlanSchedule
      * 时段 2: 08:30
      * ...
      */
+    //Map.ofEntries() 确保了整个 Map 结构不可变（不能添加、删除元素）
+    //使用AbstractMap.SimpleEntry保证数据不会被改变
     private static final Map<String, String> APPOINTMENT_SLOT = Map.ofEntries(
             new AbstractMap.SimpleEntry<>("1", "08:00"),
             new AbstractMap.SimpleEntry<>("2", "08:30"),
@@ -51,6 +57,8 @@ public class DoctorWorkPlanScheduleServiceImpl implements DoctorWorkPlanSchedule
             new AbstractMap.SimpleEntry<>("14", "15:30"),
             new AbstractMap.SimpleEntry<>("15", "16:00")
     );
+
+
 
     @Autowired
     private DoctorWorkPlanScheduleDao doctorWorkPlanScheduleDao;
@@ -70,24 +78,69 @@ public class DoctorWorkPlanScheduleServiceImpl implements DoctorWorkPlanSchedule
         addScheduleCacheToRedis(list);
     }
 
+
+
     @Override
     public ArrayList<HashMap> selectScheduleByDateAndByDeptSubId(Map map) {
         ArrayList<HashMap> list = doctorWorkPlanScheduleDao.selectScheduleByDateAndByDeptSubId(map);
-
-
+/*[
+  {
+    "doctorId": 88,
+    "slot": 4,
+    "maximum": 3,
+    "num": 0,
+    "date": "2025-02-18",
+    "scheduleId": 584,
+    ... // 其他医生和排班相关信息
+  },
+  {
+    "doctorId": 99,
+    "slot": 3,
+    "maximum": 4,
+    "num": 1,
+    "date": "2025-02-18",
+    "scheduleId": 590,
+    ... // 其他医生和排班相关信息
+  }
+  // 更多记录...
+]*/
         //以医生的id做为HashMap的key值来存储键值
         LinkedHashMap<Integer,HashMap> doctorMap = new LinkedHashMap<>();
         for (HashMap param:list){
            int  slot = MapUtil.getInt(param, "slot");
             int doctorId = MapUtil.getInt(param, "doctorId");
 
-            //获取医生记录
-         HashMap doctor=doctorMap.computeIfAbsent(doctorId,k->{
-                HashMap newDoctor = new HashMap<>(param);  //将list中的键值对赋值给newDoctor
-                newDoctor.put("slot",new ArrayList<Boolean>(Collections.nCopies(15,false)));
-                return newDoctor;
+
+//            获取医生记录
+            //如果doctOrMap中没有doctorId作为键就创建，执行重写方法，如果有就不执行重写方法
+            //doctor就是获取以doctorId为键值的HashMap对象
+
+            HashMap doctor = doctorMap.computeIfAbsent(doctorId, new Function<Integer, HashMap>() {
+                @Override
+                public HashMap apply(Integer k) {
+                    HashMap newDoctor = new HashMap<>(param);  //将list中的键值对赋值给newDoctor
+
+                    //创建一个15个都是falsh的列表并以slot为key放进newDoctor
+                    newDoctor.put("slot", new ArrayList<Boolean>(Collections.nCopies(15, false)));
+                    return newDoctor;
+                }
             });
-            //修改slot的值
+
+//            doctorMap = {
+//                    医生ID1: {
+//                doctorId: 医生ID1,
+//                        其他医生信息...,
+//                slot: [false, false, false, ..., false]  // 15个元素的布尔数组
+//            },
+//            医生ID2: {
+//                doctorId: 医生ID2,
+//                        其他医生信息...,
+//                slot: [false, false, false, ..., false]  // 15个元素的布尔数组
+//            },
+//    ...
+//}
+
+            //修改slot的值  引用类型会直接修改doctorMap中的值
             ArrayList<Boolean> slotList= (ArrayList<Boolean>) doctor.get("slot");
             if (slot>=1&&slot<=15){
                 slotList.set(slot-1,true);
@@ -113,13 +166,12 @@ public class DoctorWorkPlanScheduleServiceImpl implements DoctorWorkPlanSchedule
         if (list==null) {
             return new HashMap();
         }
-
-
         ArrayList<HashMap> newlist=new ArrayList<>();
-        HashMap slots=new HashMap();
 
         HashMap<Object, Object> endmap = new HashMap<>();
+
         for (HashMap map:list){
+            HashMap slots=new HashMap();
             //取出doctorId
             Integer doctorId = MapUtil.getInt(map, "doctorId");
             //取出maximum
@@ -131,16 +183,19 @@ public class DoctorWorkPlanScheduleServiceImpl implements DoctorWorkPlanSchedule
             slots.put("slot",slot);
             slots.put("scheduleId",scheduleId);
             newlist.add(slots);
-            endmap.put("slots",newlist);
+            if (endmap.isEmpty())
             endmap.put("doctorId",doctorId);
             endmap.put("maximum",maximum);
+        }
+        if (!newlist.isEmpty()) {
+            endmap.put("slots", newlist);
         }
             return endmap;
     }
 
     @Override
     public void update(Map<String, Object> map) {
-        ArrayList<DoctorWorkPlanSchedule> doctorWorkPlanSchedules = insertOrDeleteSchedule(map);
+//        ArrayList<DoctorWorkPlanSchedule> doctorWorkPlanSchedules = insertOrDeleteSchedule(map);
         ArrayList<DoctorWorkPlanSchedule> addlist = insertOrDeleteSchedule(map);
 
         //将添加的时段存入Redis
@@ -226,7 +281,7 @@ public void deleteByWorkPlanId(int workPlanId) {
         }
 
 
-    private void addScheduleCacheToRedis(ArrayList<DoctorWorkPlanSchedule> list) {
+private void addScheduleCacheToRedis(ArrayList<DoctorWorkPlanSchedule> list) {
         // 如果list为空，直接返回
         if (CollectionUtils.isEmpty(list)) {
             return;
@@ -251,10 +306,12 @@ public void deleteByWorkPlanId(int workPlanId) {
         // 定义缓存记录的Key
         String key = WORK_PLAN_SCHEDULE_KEY + id;
         // 将出诊时间段缓存到Redis
-        redisTemplate.opsForHash().putAll(key, schedule);
+        redisTemplate.opsForHash().putAll(key, schedule);       //使用redis中Hash数据类型将schedule对象全部存入redis中
+
         // 获取时间段对应的起始时间
         String time = APPOINTMENT_SLOT.get(String.valueOf(slot));
-        // 设置缓存过期时间，保存的单位是秒
+
+        //当系统时间达到挂号时间就自动过期
         setCacheExpiration(key, date, time);
     }
 
@@ -262,5 +319,6 @@ public void deleteByWorkPlanId(int workPlanId) {
         // 解析出诊时间，设置缓存过期时间
         Date expirationTime = DateUtil.parse(date + " " + time);
         redisTemplate.expireAt(key, expirationTime);
+
     }
 }

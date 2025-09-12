@@ -14,7 +14,8 @@ public interface PatientUserDao {
 //    查询用户账户id转换为Openid的id
     Integer exittsUserByOpenId(String OpenId);
 
-
+    HashMap selectUserInfoById(int userId);
+    String selectTelById(int userId);
     int InsertPatientUser(PatientUser patiententity);
 
 

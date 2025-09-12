@@ -22,7 +22,7 @@ public interface MedicalDeptSubService {
     HashMap SelectMedicalDeptById(Integer id);
 
         /*删除诊室信息化*/
-    void DelecteMedicalDept(Integer[] ids);
+    int  DelecteMedicalDept(Integer[] ids);
     /*修改诊室*/
     void UpdateMedicalDept(Map map);
 }

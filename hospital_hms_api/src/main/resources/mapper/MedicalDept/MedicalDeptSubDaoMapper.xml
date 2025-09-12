@@ -85,4 +85,11 @@
         INSERT INTO medical_dept_sub_doctor (dept_sub_id,doctor_id)
         VALUES (#{deptSubId},#{doctorId})
     </insert>
+
+    <select id="selectDoctorCountBySubIds" resultType="int">
+            select count(*) from medical_dept_sub_doctor where dept_sub_id in
+          <foreach collection="array" open="(" item="one" separator="," close=")">
+            #{one}
+        </foreach>
+</select>
 </mapper>

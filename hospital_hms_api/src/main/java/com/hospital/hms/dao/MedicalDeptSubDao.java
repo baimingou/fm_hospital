@@ -25,8 +25,10 @@ public interface MedicalDeptSubDao {
     HashMap SelectMediaclDeptSubById(Integer id);
     /*修改诊室信息*/
         void UpdateMedicalDeptSub(Map map);
-    void DeleteMedicalDeptSubByIds(Integer[] ids);
 
+    int  DeleteMedicalDeptSubByIds(Integer[] ids);
+
+    int selectDoctorCountBySubIds(Integer[] ids);
     /*增加诊室，部门，医生关系表*/
     void InsertMedicalDeptSubDoctor(MedicalDeptSubDoctor medicalDeptSubDoctor);
 

@@ -48,10 +48,10 @@ public class DoctorSchedulerController {
             ArrayList<HashMap> hashMaps = doctorWorkPlanScheduleService.selectScheduleByDateAndByDeptSubId(parm);
             return CommonResult.ok().put(CommonResult.RETURN_RESULT,hashMaps);
         } catch (Exception e) {
-            return CommonResult.failed(HMSErrorCode.PLAN_NOT_FOUND);
+            return CommonResult.failed("日期与deptSubId查找出诊错误");
         }
     }
-    @Operation(summary = "通过WorkPlanId查询医生出诊排班时出错")
+    @Operation(summary = "通过WorkPlanId查询医生出诊排版")
     @PostMapping("/selectScheduleByWorkPlanId")
     @SaCheckPermission(value = {"ROOT", "SCHEDULE:SELECT"}, mode = SaMode.OR)
     public CommonResult selectDoctorByWorkId(@RequestBody @Valid SelectScheduleByWorkPlanIdForm form){

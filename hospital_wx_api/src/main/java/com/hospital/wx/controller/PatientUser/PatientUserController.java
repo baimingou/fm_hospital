@@ -10,12 +10,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -23,7 +21,7 @@ import java.util.Map;
  * Ocreate 2025- 0519-下午9:42
  */
 @RestController
-@RequestMapping("/patient/user/")
+@RequestMapping("/patient/user")
 @Tag(name = "PatientUserController",description = "患者登录注册接口")
 @Slf4j
 public class PatientUserController {
@@ -57,4 +55,11 @@ public class PatientUserController {
 
  }
 
+ @GetMapping("/selectUserInfo")
+ @Operation(summary = "查询患者信息")
+ public CommonResult selectUserInfo() {
+  int userId = StpUtil.getLoginIdAsInt();
+  HashMap map = patientUserService.selectUserInfoById(userId);
+  return CommonResult.ok().put(CommonResult.RETURN_RESULT, map);
+ }
 }

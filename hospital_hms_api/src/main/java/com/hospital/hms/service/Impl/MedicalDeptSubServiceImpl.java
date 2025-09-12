@@ -52,8 +52,12 @@ public class MedicalDeptSubServiceImpl  implements MedicalDeptSubService {
 
     @Override
     @Transactional
-    public void DelecteMedicalDept(Integer[] ids) {
-        medicalDeptSubDao.DeleteMedicalDeptSubByIds(ids);
+    public int  DelecteMedicalDept(Integer[] ids) {
+        int i = medicalDeptSubDao.selectDoctorCountBySubIds(ids);
+        if (i>0){
+            return 0;
+        }
+        return medicalDeptSubDao.DeleteMedicalDeptSubByIds(ids);
     }
 
     @Override

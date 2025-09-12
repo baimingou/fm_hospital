@@ -16,9 +16,9 @@ spring:
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://8.141.117.112:3306/fm_hospital?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useSSL=false&allowPublicKeyRetrieval=true
+      url: jdbc:mysql://localhost:3306/fm_hospital?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useSSL=false&allowPublicKeyRetrieval=true
       username: root
-      password: root
+      password: '000000'
       initial-size: 2
       max-active: 4
       min-idle: 4
@@ -27,10 +27,10 @@ spring:
       test-on-borrow: false
       test-on-return: false
   redis:
-    database: 0
+    database: 3
     host: 8.141.117.112
     port: 6379
-    password: 123456
+    password: admin123
     jedis:
       pool:
         max-active: 1000
@@ -78,18 +78,20 @@ springdoc:
 minio:
   endpoint: http://8.141.117.112:9000
   access-key: root
-  secret-key: root1122
+  secret-key: admin123
   bucket-name: hospital
 
 wechat:
+#  app-id: wx361f9c62ce050af2
+#  app-secret: 4882000cfe7010dab683ad447e9c2b66
   app-id: wx361f9c62ce050af2
   app-secret: 4882000cfe7010dab683ad447e9c2b66
   pay:
     v3:
       patient-wx-api:
-#        app-id: 企业小程序APPID
-#        app-v3-secret: 微信企业商户平台密钥
-#        mch-id: 微信企业商户平台ID
+        app-id: wx619fe877258f9948
+        app-v3-secret: 8283035374abc8283035374abc828303
+        mch-id: 1723007514
 #        domain: http://内网穿透的外网IP地址和端口/patient-wx-api
 #        cert-path: apiclient_cert.p12
 
@@ -101,8 +103,8 @@ tencent:
     face:
       groupName: yiliao
       region: ap-guangzhou
-  trtc:
-    appId: 1360940981
-    secretKey: ENVXUM8wdM0ZdhcMyRyX2lPtGiG8xMi3
-    expire: 86400
+    trtc:
+      appId: 1360940981
+      secretKey: ENVXUM8wdM0ZdhcMyRyX2lPtGiG8xMi3
+      expire: 86400
 

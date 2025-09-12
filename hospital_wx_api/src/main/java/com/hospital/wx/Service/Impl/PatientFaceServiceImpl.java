@@ -151,23 +151,18 @@ public class PatientFaceServiceImpl implements PatientFaceService {
         // 设置人员所属的分组ID，将该人员添加到指定的人员库（groupName）中
         // 以后可以通过这个分组来查询、管理该人员的人脸数据
         req.setGroupId(groupName);
-
         // 将用户ID转换为字符串格式并设置为该人员的唯一ID
         // 该ID用于唯一标识每个用户，并在以后的人脸比对或查询中使用
         req.setPersonId(String.valueOf(userId));
-
         // 根据用户的性别（sex）来设置该人员的性别
         // 性别用数字表示，1代表男性，2代表女性
         req.setGender(getGender(sex));
-
         // 设置图像质量控制参数，值的范围是 0-4，
         // 其中 0 为最低质量，4 为最高质量。这里设置为 4，表示要求较高的图像质量
         req.setQualityControl(4L);
-
         // 设置唯一性控制参数，用来控制人脸与其他人员的相似度
         // 值的范围是 0-4，0表示最低，4表示最严格。设置为4，要求较高的唯一性
         req.setUniquePersonControl(4L);
-
         // 设置人员的姓名，这里将数据库中获取的用户姓名设置到该字段
         // 用于标识该人员的名字
         req.setPersonName(name);

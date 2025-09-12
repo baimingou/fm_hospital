@@ -72,10 +72,12 @@ public class DoctorWorKplanServiceImpl implements DoctorWorkplanService {
     }
 
     @Override
-    public JSONArray selectWorkPlanBytime(Map param, List dateList) {
+    public JSONArray  selectWorkPlanBytime(Map param, List dateList) {
         ArrayList<HashMap> list = doctorWorkPlanDao.selectDoctorWoekPlanByTime(param);
-//        String jsonStr = JSONUtil.toJsonStr(list);
-//        System.out.println(jsonStr);
+//                        deptName, deptSubId, deptSubName, doctorName, workPlanId, date
+//                <==        Row: 口腔科, 1, 口腔颌面外科, 韩倩倩, 135, 2025-08-24
+//                <==        Row: 口腔科, 1, 口腔颌面外科, 赵六测试, 136, 2025-08-24
+
         // 创建一个Map，以deptSubId为key，存储每个科室的出诊计划
         Map<Integer, HashMap> tempResult = new HashMap<>();
         for (HashMap one : list) {
@@ -93,8 +95,8 @@ public class DoctorWorKplanServiceImpl implements DoctorWorkplanService {
             if (!tempResult.containsKey(deptSubId)) {
                 HashMap temp = new HashMap() {{
                     put("deptName", deptName); // 存储科室名称
-                    put("deptSubId", deptSubId); // 存储子科室ID
-                    put("deptSubName", deptSubName); // 存储子科室名称
+                    put("deptSubId", deptSubId); // 存储诊室ID
+                    put("deptSubName", deptSubName); // 存储诊室名称
                     put("plan", new LinkedHashMap<>() {{ // 存储日期对应的医生排班
                         put(date, new ArrayList<>() {{ // 初始化当前日期的医生列表
                             add(doctorName);
@@ -102,7 +104,7 @@ public class DoctorWorKplanServiceImpl implements DoctorWorkplanService {
                     }});
                 }};
                 tempResult.put(deptSubId, temp); // 将当前科室的计划存入tempResult
-            } else {
+            } else {                                                                  //deptSubId:{deptName:name...,plan: {date [doctorname1,doctorname2]}
                 // 若已存在该deptSubId，则获取对应的计划
                 HashMap map = tempResult.get(deptSubId);
 
@@ -113,37 +115,54 @@ public class DoctorWorKplanServiceImpl implements DoctorWorkplanService {
                 if (!plan.containsKey(date)) {
                     plan.put(date, new ArrayList<>());
                 }
-
                 // 获取当前日期的医生列表，并添加新的医生
                 ArrayList doctors = (ArrayList) plan.get(date);
                 doctors.add(doctorName);
             }
         }
 
-        tempResult.values().forEach(map -> {
 
+        //检查时间列表中缺少的时间段，并添加
+        for (Object obj : tempResult.values()) {
+            HashMap map = (HashMap) obj;
             LinkedHashMap plan = (LinkedHashMap) map.get("plan");
 
-            dateList.forEach(date -> plan.putIfAbsent(date, new ArrayList<>()));
-        });
-        tempResult.values().forEach(map -> {
+            for (Object dateObj : dateList) {
+                String date = (String) dateObj;
+                if (!plan.containsKey(date)) {
+                    plan.put(date, new ArrayList<>());
+                }
+            }
+        }
 
+        //将plan进行时间上的排序
+        tempResult.values().forEach(map -> {
             TreeMap<String, ArrayList> sortedPlan = new TreeMap<>((d1, d2) -> new DateTime(d1).isAfter(new DateTime(d2)) ? 1 : -1);
 
             LinkedHashMap plan = (LinkedHashMap) map.get("plan");
 
             sortedPlan.putAll(plan);
 
+                //sortPlan    date :[doctorname1,doctorname2]，date2:[ doctorname1,doctorname2
 
             // 替换原有的计划结构，转换为List<Map>格式
             map.replace("plan", new ArrayList<>());
-            sortedPlan.forEach((date, doctors) -> {
+
+
+            sortedPlan.forEach((key, vauls) -> {
                 ((ArrayList) map.get("plan")).add(new HashMap<String, Object>() {{
-                    put("date", date); // 存储日期
-                    put("doctors", doctors); // 存储该日期的医生列表
+                    put("date", key); // 存储日期
+                    put("doctors",vauls); // 存储该日期的医生列表
                 }});
             });
         });
+//        sortedPlan.forEach((key, values) -> {
+//            Map<String, Object> dateEntry = new HashMap<>();
+//            dateEntry.put("date", key); // 存储日期
+//            dateEntry.put("doctors", values); // 存储该日期的医生列表
+//            ((ArrayList) map.get("plan")).add(dateEntry);
+//        });
+
 
         // 将最终结果转换为JSONArray并返回，只需要返回值就可以了
         return JSONUtil.parseArray(tempResult.values());

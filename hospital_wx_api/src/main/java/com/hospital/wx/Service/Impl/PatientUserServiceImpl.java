@@ -49,6 +49,14 @@ public class PatientUserServiceImpl implements PatientUserService {
         }
     }
 
+    @Override
+    public HashMap selectUserInfoById(int userId) {
+
+        HashMap map = patientUserDao.selectUserInfoById(userId);
+        String tel = patientUserDao.selectTelById(userId);
+        map.put("tel", tel);
+        return map;
+    }
 
 
     private Integer registerNewUser(String openId, String nickname, String photot, String sex) {

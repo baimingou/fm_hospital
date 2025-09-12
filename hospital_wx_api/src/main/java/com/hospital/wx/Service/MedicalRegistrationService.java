@@ -1,5 +1,7 @@
 package com.hospital.wx.Service;
 
+import com.hospital.common.utils.PageUtils;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,6 +12,7 @@ import java.util.Map;
 
 public interface MedicalRegistrationService {
 
+    PageUtils selectRegistrationByPage(Map param);
 
     String checkRegisterCondition(Map parm);
 
@@ -18,4 +21,8 @@ public interface MedicalRegistrationService {
 
     //更新付款状态
     void updatePaymentStatus(Map param);
+
+    boolean searchPaymentResult(String outTradeNo);
+
+    HashMap selectRegistrationInfo(Map param);
 }

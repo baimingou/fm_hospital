@@ -30,6 +30,7 @@ public class UserServiceImpl implements UserService {
 //        对用户获取的密码进行加密
             password=encryptpassword(username,password);
             //再把密码存进map中
+        System.out.println("密码为："+password);
           map.put("password",password);
         return userDao.login(map);
     }

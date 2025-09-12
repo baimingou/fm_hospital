@@ -41,4 +41,54 @@
         payment_status = #{payment_status}
         WHERE out_trade_no = #{outTradeNo}
     </update>
+
+
+    <!-- 查询挂号单列表分页记录的SQL语句 -->
+    <select id="selectRegistrationByPage" parameterType="map" resultType="hashmap">
+        SELECT
+            r.id AS id,
+            r.date AS date,
+        r.slot AS slot,
+        s.name AS name,
+        s.location AS location,
+        d.job AS job,
+        r.out_trade_no AS outTradeNo,
+        r.prepay_id AS prepayId,
+        r.transaction_id AS transactionId,
+        r.payment_status AS paymentStatus
+        FROM medical_registration r
+            JOIN patient_user_info c ON r.patient_card_id = c.id
+            JOIN medical_dept_sub s ON r.dept_sub_id = s.id
+            JOIN doctor d ON d.id = r.doctor_id
+        WHERE c.user_id = #{userId}
+        ORDER BY r.date DESC
+            LIMIT #{length} OFFSET #{start}
+    </select>
+    <!-- 查询挂号单列表分页记录的SQL语句 -->
+    <select id="selectRegistrationCount" parameterType="map" resultType="long">
+        SELECT COUNT(1)
+        FROM medical_registration r
+                 JOIN patient_user_info c ON r.patient_card_id = c.id
+        WHERE c.user_id = #{userId}
+    </select>
+    <select id="selectRegistrationInfo" parameterType="map" resultType="hashmap">
+        SELECT
+            r.id AS id,
+            r.date AS date,
+            r.slot AS slot,
+            c.name AS patientName,
+            s.name AS subDeptName,
+            d.name AS doctorName,
+            s.location AS location,
+            d.job AS job,
+            r.out_trade_no AS outTradeNo,
+            FORMAT(r.amount, 2) AS amount,
+            r.payment_status AS paymentStatus
+        FROM medical_registration r
+            JOIN patient_user_info c ON r.patient_card_id = c.id
+            JOIN medical_dept_sub s ON r.dept_sub_id = s.id
+            JOIN doctor d ON d.id = r.doctor_id
+        WHERE r.id = #{id}
+          AND c.user_id = #{userId}
+    </select>
 </mapper>

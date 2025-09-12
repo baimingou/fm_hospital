@@ -50,4 +50,20 @@
         set num=num+#{n}
         WHERE id =#{id}
     </update>
+
+
+<!--  挂号失败释放挂号锁定人数  -->
+<update id="releaseRegistrationLock1" parameterType="String">
+    UPDATE doctor_work_plan p
+        JOIN medical_registration r ON r.work_plan_id = p.id
+        SET p.num = p.num - 1
+    WHERE r.out_trade_no = #{outTradeNo}
+</update>
+
+<update id="releaseRegistrationLock2" parameterType="String">
+    UPDATE doctor_work_plan_schedule p
+        JOIN medical_registration r ON r.doctor_schedule_id = p.id
+        SET p.num = p.num - 1
+    WHERE r.out_trade_no = #{outTradeNo}
+</update>
 </mapper>

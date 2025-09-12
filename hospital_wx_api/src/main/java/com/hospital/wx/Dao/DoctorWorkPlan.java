@@ -25,4 +25,11 @@ public interface DoctorWorkPlan {
 
     //更新时段挂号人数
     int UpdateWorkScheduleByid(Map map);
+
+    //<!--  挂号失败释放挂号锁定人数  -->
+    int releaseRegistrationLock1(String outTradeNo);
+
+    int releaseRegistrationLock2(String outTradeNo);
+
 }
+

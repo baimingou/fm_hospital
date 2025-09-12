@@ -37,7 +37,7 @@ public class MedicalDeptSubController {
     MedicalDeptSubService medicalDeptSubService;
     @PostMapping("/selectConditionByPage")
     @Operation(summary ="诊室分页查询")
-    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT:SELECT"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT_SUB:SELECT"}, mode = SaMode.OR)
     public CommonResult selectMedicalDeptSubConditonBypage(@RequestBody @Valid SelectMedicalDeptSubByPageForm form){
         /*将转换为Map数据类型*/
         Map  parm = BeanUtil.beanToMap(form);
@@ -50,7 +50,7 @@ public class MedicalDeptSubController {
     }
     @PostMapping("/insert")
     @Operation(summary ="新增诊室接口")
-    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT:INSERT"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT_SUB:INSERT"}, mode = SaMode.OR)
     public CommonResult InsetMedicalDeptSub(@RequestBody @Valid InsertMedicalDeptSubForm form){
         Map map= BeanUtil.beanToMap(form);
         medicalDeptSubService.InsetMeicalDeptSub(map);
@@ -58,21 +58,24 @@ public class MedicalDeptSubController {
     }
     @PostMapping("/selectById")
     @Operation(summary ="单查询诊室接口")
-    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT:SELECT"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT_SUB:SELECT"}, mode = SaMode.OR)
     public CommonResult SelectMedicalDeptSubById(@RequestBody @Valid SelectMedicalDeptSubByIdForm form){
         HashMap map = medicalDeptSubService.SelectMedicalDeptById(form.getId());
         return CommonResult.ok(map);
     }
     @PostMapping("/deleteByIds")
     @Operation(summary ="删除诊室接口")
-    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT:Delete"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT_SUB:Delete"}, mode = SaMode.OR)
     public CommonResult DeleteMedicalDeptSubByIds(@RequestBody @Valid DeleteMedicalDeptSubByIdsForm form){
-        medicalDeptSubService.DelecteMedicalDept(form.getIds());
-        return CommonResult.ok();
+        int i = medicalDeptSubService.DelecteMedicalDept(form.getIds());
+        if (i>0){
+            return CommonResult.ok();
+        }
+        return CommonResult.faild(202,"该诊室有医生删除失败");
     }
     @PostMapping("/update")
     @Operation(summary ="修改诊室接口")
-    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT:UPDATE"}, mode = SaMode.OR)
+    @SaCheckPermission(value = {"ROOT", "MEDICAL_DEPT_SUB:UPDATE"}, mode = SaMode.OR)
         public CommonResult UpdateMedicalDeptSub(@RequestBody @Valid UpdateMedicalDeptSubForm form){
         Map<String, Object> maps = BeanUtil.beanToMap(form);
         medicalDeptSubService.UpdateMedicalDept(maps);
