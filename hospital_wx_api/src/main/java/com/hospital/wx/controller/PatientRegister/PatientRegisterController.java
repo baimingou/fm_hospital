@@ -80,6 +80,7 @@ public class PatientRegisterController {
 
     @PostMapping("/selectRegistrationByPage")
     @SaCheckLogin
+    @Operation(summary = "查询挂号订单")
     public CommonResult selectRegistrationByPage(@RequestBody @Valid SelectRegistrationByPageForm form) {
         try {
             // 获取当前用户ID

@@ -73,14 +73,14 @@ springdoc:
     path: /swagger-ui.html
     disable-swagger-default-url: on
 minio:
-  endpoint: http://8.141.117.112:9000
+  endpoint: xxx
   access-key: root
   secret-key: admin123
   bucket-name: hospital
 
 wechat:
-  app-id: wx361f9c62ce050af2
-  app-secret: 4882000cfe7010dab683ad447e9c2b66
+  app-id: xxx
+  app-secret: xxx
   pay:
     v3:
       patient-wx-api:

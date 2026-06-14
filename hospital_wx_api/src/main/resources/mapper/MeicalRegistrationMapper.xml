@@ -60,7 +60,7 @@
             JOIN patient_user_info c ON r.patient_card_id = c.id
             JOIN medical_dept_sub s ON r.dept_sub_id = s.id
             JOIN doctor d ON d.id = r.doctor_id
-        WHERE c.user_id = #{userId}
+        WHERE c.user_id = #{userId} and payment_status=1
         ORDER BY r.date DESC
             LIMIT #{length} OFFSET #{start}
     </select>
@@ -70,6 +70,8 @@
         FROM medical_registration r
                  JOIN patient_user_info c ON r.patient_card_id = c.id
         WHERE c.user_id = #{userId}
+        and
+     payment_status=1
     </select>
     <select id="selectRegistrationInfo" parameterType="map" resultType="hashmap">
         SELECT
@@ -90,5 +92,6 @@
             JOIN doctor d ON d.id = r.doctor_id
         WHERE r.id = #{id}
           AND c.user_id = #{userId}
+          and payment_status=1
     </select>
 </mapper>

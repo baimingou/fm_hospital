@@ -76,7 +76,7 @@ springdoc:
     path: /swagger-ui.html
     disable-swagger-default-url: on
 minio:
-  endpoint: http://8.141.117.112:9000
+  endpoint: xxx
   access-key: root
   secret-key: admin123
   bucket-name: hospital
@@ -84,8 +84,8 @@ minio:
 wechat:
 #  app-id: wx361f9c62ce050af2
 #  app-secret: 4882000cfe7010dab683ad447e9c2b66
-  app-id: wx361f9c62ce050af2
-  app-secret: 4882000cfe7010dab683ad447e9c2b66
+  app-id: xxx
+  app-secret: xxx
   pay:
     v3:
       patient-wx-api:
@@ -97,14 +97,14 @@ wechat:
 
 tencent:
   cloud:
-    appId: 1360940981
-    secretId: AKIDfDZijZCcupdMxTrAILF4ub9X1YyImFZj
-    secretKey: ENVXUM8wdM0ZdhcMyRyX2lPtGiG8xMi3
+    appId: xxx
+    secretId: xxx
+    secretKey: xxx
     face:
       groupName: yiliao
       region: ap-guangzhou
     trtc:
-      appId: 1360940981
-      secretKey: ENVXUM8wdM0ZdhcMyRyX2lPtGiG8xMi3
+      appId: xxx
+      secretKey: xxx
       expire: 86400
 
